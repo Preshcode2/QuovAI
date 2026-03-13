@@ -21,8 +21,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }
 
   if (!user) {
-    setLocation("/login");
-    return null;
+    window.location.replace("/login");
+    return <div className="min-h-screen flex items-center justify-center bg-background"><div className="size-8 rounded-full border-2 border-primary border-t-transparent animate-spin" /></div>;
   }
 
   const handleCreateChat = async () => {

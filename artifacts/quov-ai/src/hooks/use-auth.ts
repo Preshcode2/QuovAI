@@ -8,15 +8,17 @@ export function useLogin() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(data),
       });
       if (!res.ok) {
-        throw new Error(await res.text().catch(() => "Login failed"));
+        const body = await res.json().catch(() => ({ error: "Login failed" }));
+        throw new Error(body.error || "Login failed");
       }
       return res.json() as Promise<Profile>;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
+    onSuccess: (profile) => {
+      queryClient.setQueryData(getGetMeQueryKey(), profile);
     },
   });
 }
@@ -28,15 +30,17 @@ export function useSignup() {
       const res = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(data),
       });
       if (!res.ok) {
-        throw new Error(await res.text().catch(() => "Signup failed"));
+        const body = await res.json().catch(() => ({ error: "Signup failed" }));
+        throw new Error(body.error || "Signup failed");
       }
       return res.json() as Promise<Profile>;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
+    onSuccess: (profile) => {
+      queryClient.setQueryData(getGetMeQueryKey(), profile);
     },
   });
 }
@@ -45,8 +49,7 @@ export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      const res = await fetch("/api/auth/logout", { method: "POST" });
-      if (!res.ok) throw new Error("Logout failed");
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
     },
     onSuccess: () => {
       queryClient.clear();
