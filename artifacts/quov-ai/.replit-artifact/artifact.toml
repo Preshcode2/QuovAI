@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Quov AI"
+version = "1.0.0"
+id = "artifacts/quov-ai"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 19429
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/quov-ai run dev"
+
+[services.env]
+PORT = "19429"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/quov-ai", "run", "build"]
+publicDir = "artifacts/quov-ai/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
