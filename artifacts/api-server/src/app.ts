@@ -1,9 +1,14 @@
 import express, { type Express } from "express";
 import cors from "cors";
 import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
 import router from "./routes";
 
+const PgStore = connectPgSimple(session);
+
 const app: Express = express();
+
+app.set("trust proxy", 1);
 
 app.use(cors({
   origin: true,
@@ -13,15 +18,23 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+const isHttps = process.env.REPL_ID != null || process.env.REPLIT_DEPLOYMENT === "1";
+
 app.use(session({
-  secret: process.env.SESSION_SECRET ?? "quov-ai-secret-change-in-production",
+  store: new PgStore({
+    conString: process.env.DATABASE_URL,
+    tableName: "session",
+    createTableIfMissing: false,
+    pruneSessionInterval: 60 * 60,
+  }),
+  secret: process.env.SESSION_SECRET ?? "quov-ai-super-secret-key-change-in-prod",
   resave: false,
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    secure: isHttps,
+    maxAge: 14 * 24 * 60 * 60 * 1000,
+    sameSite: isHttps ? "none" : "lax",
   },
 }));
 

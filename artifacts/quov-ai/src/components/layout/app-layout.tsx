@@ -1,16 +1,16 @@
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { MessageSquare, Settings, LogOut, Plus, ChevronRight, Menu, X, Coins, Sparkles, Trash2 } from "lucide-react";
+import { MessageSquare, LogOut, Plus, Menu, X, Coins, Sparkles, AlertCircle } from "lucide-react";
 import { useGetMe, useListChats, useCreateChat } from "@workspace/api-client-react";
 import { useLogout } from "@/hooks/use-auth";
 import { Button } from "@/components/ui-elements";
-import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [location, setLocation] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarError, setSidebarError] = useState<string | null>(null);
   const { data: user, isLoading: isUserLoading } = useGetMe();
   const { data: chats, isLoading: isChatsLoading } = useListChats();
   const createChat = useCreateChat();
@@ -26,9 +26,18 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }
 
   const handleCreateChat = async () => {
-    const chat = await createChat.mutateAsync({ data: { title: "New Conversation" } });
-    setLocation(`/chat/${chat.id}`);
-    setMobileOpen(false);
+    setSidebarError(null);
+    try {
+      const chat = await createChat.mutateAsync({ data: { title: "New Conversation" } });
+      if (!chat?.id) {
+        setSidebarError("Could not create chat. Please try again.");
+        return;
+      }
+      setLocation(`/chat/${chat.id}`);
+      setMobileOpen(false);
+    } catch (err: any) {
+      setSidebarError(err?.message?.includes("401") ? "Session expired — please sign out and log back in." : "Failed to create chat.");
+    }
   };
 
   const SidebarContent = () => (
@@ -48,6 +57,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <Plus className="size-4 text-primary" />
           New Conversation
         </Button>
+        {sidebarError && (
+          <div className="mt-2 flex items-start gap-2 text-xs text-red-400 bg-destructive/10 rounded-xl px-3 py-2.5 border border-destructive/20">
+            <AlertCircle className="size-3.5 shrink-0 mt-0.5" />
+            <span>{sidebarError}</span>
+          </div>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 py-2 space-y-1">
@@ -85,7 +100,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           </div>
           <p className="text-xs text-muted-foreground mb-4">You are on the <span className="text-primary font-medium uppercase">{user.tier}</span> plan.</p>
           {user.tier === 'free' && (
-             <Button size="sm" className="w-full text-xs h-8">Upgrade to Pro</Button>
+             <Button size="sm" className="w-full text-xs h-8" onClick={() => setLocation("/upgrade")}>Upgrade to Pro</Button>
           )}
         </div>
 

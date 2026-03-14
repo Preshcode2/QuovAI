@@ -2,7 +2,7 @@ import { AppLayout } from "@/components/layout/app-layout";
 import { Button, Card, Badge } from "@/components/ui-elements";
 import {
   MessageSquarePlus, Copy, Users, Zap, BarChart2, Flame, Target,
-  Clock, BookOpen, Sparkles, ArrowRight, TrendingUp, Star, Shield, ChevronRight
+  Clock, BookOpen, Sparkles, ArrowRight, TrendingUp, Star, Shield, ChevronRight, AlertCircle
 } from "lucide-react";
 import { useCreateChat, useGetReferrals, useListChats, useGetMe } from "@workspace/api-client-react";
 import { useLocation, Link } from "wouter";
@@ -32,10 +32,25 @@ export default function Dashboard() {
   const { data: user } = useGetMe();
   const [copied, setCopied] = useState(false);
   const [activeTip, setActiveTip] = useState(0);
+  const [createError, setCreateError] = useState<string | null>(null);
 
   const handleCreate = async () => {
-    const chat = await createChat.mutateAsync({ data: { title: "New Conversation" } });
-    setLocation(`/chat/${chat.id}`);
+    setCreateError(null);
+    try {
+      const chat = await createChat.mutateAsync({ data: { title: "New Conversation" } });
+      if (!chat?.id) {
+        setCreateError("Failed to create conversation. Please try again.");
+        return;
+      }
+      setLocation(`/chat/${chat.id}`);
+    } catch (err: any) {
+      const msg = err?.message || "Failed to create conversation.";
+      if (msg.includes("401") || msg.toLowerCase().includes("auth")) {
+        setCreateError("Session expired. Please sign out and log back in.");
+      } else {
+        setCreateError(msg);
+      }
+    }
   };
 
   const copyReferral = () => {
@@ -117,6 +132,12 @@ export default function Dashboard() {
               <Button size="lg" onClick={handleCreate} isLoading={createChat.isPending} className="w-full gap-2">
                 Start Analyzing <ArrowRight className="size-4" />
               </Button>
+              {createError && (
+                <div className="mt-3 flex items-center gap-2 text-sm text-red-400 bg-destructive/10 rounded-xl px-4 py-3 border border-destructive/20 w-full">
+                  <AlertCircle className="size-4 shrink-0" />
+                  <span>{createError}</span>
+                </div>
+              )}
             </Card>
 
             {/* Referral Card */}
@@ -250,7 +271,7 @@ export default function Dashboard() {
                     <p className="text-sm text-muted-foreground">Unlimited sessions, priority AI, and advanced analytics</p>
                   </div>
                 </div>
-                <Button className="shrink-0 gap-2">
+                <Button className="shrink-0 gap-2" onClick={() => setLocation("/upgrade")}>
                   Upgrade Now <ArrowRight className="size-4" />
                 </Button>
               </Card>
