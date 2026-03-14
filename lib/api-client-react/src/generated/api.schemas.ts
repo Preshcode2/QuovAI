@@ -92,6 +92,7 @@ export interface AiAnalysis {
   interestLevel: string;
   energy: string;
   risk: string;
+  coaching?: string;
   charmerResponse: string;
   wittyResponse: string;
   closerResponse: string;

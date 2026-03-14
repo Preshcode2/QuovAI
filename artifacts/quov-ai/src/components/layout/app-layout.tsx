@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 export function AppLayout({ children }: { children: ReactNode }) {
   const [location, setLocation] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { data: user, isLoading: isUserLoading } = useGetMe({ query: { retry: false } });
+  const { data: user, isLoading: isUserLoading } = useGetMe();
   const { data: chats, isLoading: isChatsLoading } = useListChats();
   const createChat = useCreateChat();
   const logout = useLogout();

@@ -59,6 +59,8 @@ const faqs = [
   { q: "What's the difference between Charmer, Witty, and Closer?", a: "Charmer focuses on warmth and smooth confidence — great for openers and keeping things light. Witty uses humor and clever wordplay to create spark and personality. Closer is bold and direct — use it when you're ready to move things forward and ask for the date." },
   { q: "How many credits does the free plan include?", a: "The Free plan includes 3 credits per day, resetting every 24 hours. Each message you send uses 1 credit. Upgrade to Plus for 20 credits/day or Pro for unlimited." },
   { q: "Can I cancel my subscription anytime?", a: "Absolutely. No lock-in, no cancellation fees. Cancel from your account at any time and your plan stays active until the end of your billing period." },
+  { q: "Who built Quov AI?", a: "Quov AI is a product of Striller Group, founded by Striller Code (ADE). We build AI-powered tools that give everyday people an edge in the things that matter most." },
+  { q: "What AI technology powers Quov AI?", a: "We use a proprietary AI cascade system — a chain of 5 top-tier language models from providers including Google, Meta, Mistral, OpenAI, and Anthropic. If one model is unavailable, the next takes over automatically. This means near-zero downtime and consistently great responses." },
 ];
 
 export default function LandingPage() {
@@ -468,7 +470,10 @@ export default function LandingPage() {
             <Link href="/signup" className="hover:text-white transition-colors">Sign Up</Link>
             <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
           </div>
-          <div>© {new Date().getFullYear()} Quov AI. All rights reserved.</div>
+          <div className="text-center md:text-right">
+            <div>© {new Date().getFullYear()} Quov AI by <span className="text-white/70">Striller Group</span>. All rights reserved.</div>
+            <div className="text-xs mt-0.5 text-muted-foreground/50">Founded by Striller Code (ADE)</div>
+          </div>
         </div>
       </footer>
     </div>
